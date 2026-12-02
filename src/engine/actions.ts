@@ -4,6 +4,7 @@ import { prettyPrint } from '../model/prettyPrint'
 import { Equation } from '../model/equation'
 import { simplify, simplifyEquation } from './simplify'
 import { mergeAllLikeTerms, mergeTermsAt } from './merge'
+import { distributeInto, integerGcd } from './algebra'
 
 type Side = 'left' | 'right'
 type FactorPlacement = 'before' | 'after'
@@ -321,10 +322,8 @@ export function swapNestedTerms(
 }
 
 function commonFactor(left: number, right: number): number {
-  let a = Math.abs(left)
-  let b = Math.abs(right)
-  while (b !== 0) [a, b] = [b, a % b]
-  return left < 0 && right < 0 ? -a : a
+  const divisor = integerGcd(left, right)
+  return left < 0 && right < 0 ? -divisor : divisor
 }
 
 export function canEvaluateNegativeUnitFraction(
@@ -472,7 +471,13 @@ function completeFractionCancellations(
         item.termIndex === cancellation.termIndex).flatMap((item) => [item.numeratorPath, item.denominatorPath])
       const selectedPaths = new Set(paths.map((path) => JSON.stringify(path)))
       const cleanup = (node: Node, path: number[]): { node: Node; touched: boolean } => {
-        if (!isOp(node)) return { node, touched: selectedPaths.has(JSON.stringify(path)) }
+        if (!isOp(node)) {
+          return {
+            node,
+            touched: selectedPaths.has(JSON.stringify(path)) ||
+              (node.kind === 'num' && selectedPaths.has(JSON.stringify([...path, 0]))),
+          }
+        }
         const children = node.operands.map((child, index) => cleanup(child, [...path, index]))
         const touched = children.some((child) => child.touched)
         if (!touched) return { node, touched: false }
@@ -644,12 +649,8 @@ export function distributeFactor(
   const sum = product.operands[sumIndex]
   if (factor?.kind !== 'num' || !sum || !isOp(sum, 'add')) throw new Error(strings.numericFactorsOnly)
   const before = cloneEquation(equation)
-  const expanded = op('add', sum.operands.map((operand) => {
-    const multiplied = op('mul', flattenMultiply(placement === 'before'
-      ? [cloneNode(factor), cloneNode(operand)]
-      : [cloneNode(operand), cloneNode(factor)]))
-    return evaluateProducts ? simplify(multiplied) : multiplied
-  }))
+  const expanded = op('add', distributeInto(factor, sum, placement === 'after')
+    .map(multiplied => evaluateProducts ? simplify(multiplied) : multiplied))
   product.operands[sumIndex] = expanded
   product.operands.splice(factorIndex, 1)
   const replacement = product.operands.length === 1 ? product.operands[0] : product

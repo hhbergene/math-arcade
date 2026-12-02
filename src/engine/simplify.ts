@@ -1,11 +1,5 @@
 import { isOp, num, op, type Node, type OpNode } from '../model/node'
-
-function gcd(a: number, b: number): number {
-  let left = Math.abs(a)
-  let right = Math.abs(b)
-  while (right !== 0) [left, right] = [right, left % right]
-  return left
-}
+import { integerGcd as gcd } from './algebra'
 
 function flatten(kind: 'add' | 'mul', nodes: Node[]): Node[] {
   return nodes.flatMap((node) => (isOp(node, kind) ? node.operands : [node]))
@@ -17,6 +11,16 @@ function numericValue(node: Node): number | undefined {
 
 export function simplify(node: Node): Node {
   if (node.kind === 'num' || node.kind === 'var') return node
+
+  if (node.kind === 'pow') {
+    const [base, exponent] = node.operands
+    if (exponent?.kind !== 'num' || !Number.isInteger(exponent.value) || exponent.value < 0 || exponent.value > 12) {
+      throw new Error('Eksponenten må være et heltall fra 0 til 12.')
+    }
+    if (exponent.value === 0) return num(1)
+    if (exponent.value === 1) return simplify(base)
+    return op('pow', [simplify(base), exponent])
+  }
 
   if (node.kind === 'add') {
     const children = flatten('add', node.operands.map(simplify)).filter(

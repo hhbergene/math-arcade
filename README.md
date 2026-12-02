@@ -1,8 +1,83 @@
-# Likningsspill Web
+# Math Arcade
 
-A browser-native rewrite of Likningsspill, built with Vanilla TypeScript and
-Vite. The equation model and game logic are implemented in TypeScript, and the
-equation tiles are rendered as DOM elements styled with CSS.
+A browser-native mathematics arcade built with Vanilla TypeScript and Vite.
+Click the **Math Arcade** title to switch games. Each subject opens a submenu
+with **Manipuler** and **Velg riktig svar**, rather than a separate answer-mode
+control in the workspace. The active game's title appears only at the top.
+
+- **Likningsspill:** the original linear-equation game, with operations on both
+  sides, drag-and-drop, cancellation annotations, undo and auto suggestions.
+- **Algebraspill:** manipulate one expression, distribute parentheses, combine
+  like terms, multiply monomials and work with powers.
+- **Brøkspill:** reduce, extend, add, multiply, divide and mixed-operation
+  exercises, using either numerical or symbolic fractions. Extension exercises
+  specify a factor or a target denominator.
+- **Velg riktig svar:** a shared multiple-choice mode for all three subjects,
+  also accessible through each game's submenu. Check the subjects to include;
+  **Ny oppgave** randomly picks one of the checked subjects (at least one must
+  remain checked). Subject selections apply to the next task. Choose 2–4 answers
+  (default 4). Exactly one answer satisfies the task's goal. Wrong answers give
+  feedback and allow another attempt; there is no scoring or timer.
+
+Tasks, history, marked cancellations, settings and answer attempts are kept
+separately per subject/answer mode while the page is open. They are **not**
+saved after a reload. The dedicated multiple-choice entry reuses the same
+subject/mode sessions. Changes to exercise settings apply to the **next task**;
+use **Ny oppgave** to apply them.
+
+## Algebra and fraction controls
+
+Select a tile or an operator, then use the enabled operation buttons.
+**Velg hele uttrykket** selects the root; **Velg overordnet** selects the parent.
+Drag a factor onto the plus sign inside a neighboring parenthesis to distribute,
+drag like terms together to combine, or drag factors across the fraction bar
+to mark a cancellation. A legal drop is highlighted without changing history.
+Use **Velg to brikker** for the corresponding click/keyboard operation, or
+**Bytt plass på to brikker** to reorder. Shift-drag also reorders siblings.
+Escape cancels a drag.
+
+Click a cancellation annotation or **Fullfør forkortinger** to finish marked
+cancellations. Only identities created by those cancellations are removed.
+**Angre** restores both the expression and its marks. Other operations finish
+pending cancellations before applying their own step.
+
+For extension, select the fraction, enter a positive integer or monomial factor
+(for example `3y`), and choose **Utvid valgt brøk**. Calculate the numerator and
+denominator separately afterward. The extended fraction is not automatically
+reduced: `2/3` extended by 3 must reach `6/9`, not merely an equivalent value.
+**Neste steg** offers a single legal step in non-extension tasks.
+
+The title menu and answer choices support keyboard navigation. Expression
+tiles can be selected with Enter/Space; the operation buttons provide an
+alternative to dragging. Long expressions scroll within their workspace.
+
+## Mathematical scope
+
+Algebra and symbolic fractions support `x` and `y`, integer coefficients,
+non-negative integer powers (up to 12), polynomial expressions and denominators
+that simplify to nonzero monomials, such as `3xy^2`. Input accepts implicit
+products, `*` or `·`, `/` or `÷`, and powers written as `x^2`.
+Polynomial denominators such as `x+1`, roots, fractional/negative exponents
+and nonlinear equation solving are not included. Fraction-division generators
+use monomial numerators in the divisor, keeping reciprocals within this scope.
+
+The exact shared algebra core is in `src/engine/algebra.ts`. It separates the
+visible working tree from a polynomial normal form with exact rational
+coefficients (BigInt arithmetic internally). `src/engine/expression.ts` provides
+one-expression operations/history; both games share term merging, distribution
+and common-factor primitives, while the equation action layer retains its
+two-sided rules and existing cleanup policy. Task goals and
+multiple-choice generation live in `src/modules/tasks.ts`.
+
+Equivalence alone does not mean a task is solved: simplification tasks require
+a simplified form, fraction tasks a reduced result, and extension tasks their
+specific numerator/denominator target. Equivalent term orderings are accepted.
+Nonzero conditions such as `x ≠ 0` are retained from the original task even after
+factors disappear. Invalid operations, unsupported input and integer overflow
+are reported explicitly, without committing partial steps. Expressions are
+bounded to 256 normal-form terms and displayed integers must be safe integers.
+
+## Original equation interactions
 
 Randomly generated equations omit zero constant terms: `3x+0` starts as `3x`,
 including in the initial history entry.

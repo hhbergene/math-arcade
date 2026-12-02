@@ -578,6 +578,13 @@ describe('equation actions and history', () => {
     expect(equation.prettyPrint()).toBe('2/3 = 1')
   })
 
+  it('removes a denominator after cancelling virtual negative factors', () => {
+    const equation = createEquation('-5/(-1)=0')
+    const cancellation = showFractionCancellation(equation, 'left', 0, [], [0, 0], [1, 0])
+    finishFractionCancellations(equation, [cancellation])
+    expect(equation.prettyPrint()).toBe('5 = 0')
+  })
+
   it('detaches the negative-one factor from a negative numeric term', () => {
     const equation = createEquation('-2=-x')
     moveFactorAcrossEquals(equation, 'left', 0, [0], -1)

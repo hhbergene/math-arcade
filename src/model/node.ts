@@ -8,7 +8,7 @@ export type VarFactor = {
   value: string
 }
 
-export type OpKind = 'add' | 'mul' | 'div'
+export type OpKind = 'add' | 'mul' | 'div' | 'pow'
 
 export type OpNode = {
   kind: OpKind
@@ -21,6 +21,7 @@ export type EquationSnapshot = { left: OpNode; right: OpNode }
 export const num = (value: number): NumFactor => ({ kind: 'num', value })
 export const variable = (value: string): VarFactor => ({ kind: 'var', value })
 export const op = (kind: OpKind, operands: Node[]): OpNode => ({ kind, operands })
+export const power = (base: Node, exponent: number): OpNode => op('pow', [base, num(exponent)])
 
 export function isZeroSide(expression: OpNode): boolean {
   return expression.operands.length === 1 &&

@@ -1,5 +1,6 @@
 import { isOp, num, op, type Node, type OpNode } from '../model/node'
 import { simplifyEquation } from './simplify'
+import { isMonomial, mergeMonomials } from './algebra'
 
 function constantValue(node: Node): number | undefined {
   if (node.kind === 'num') return node.value
@@ -33,7 +34,7 @@ function decomposeVariable(node: Node): { coefficient: number; variable: string 
   return variable === undefined ? undefined : { coefficient, variable }
 }
 
-function mergePair(left: Node, right: Node): Node | undefined {
+export function mergePair(left: Node, right: Node): Node | undefined {
   const leftConstant = constantValue(left)
   const rightConstant = constantValue(right)
   if (leftConstant !== undefined && rightConstant !== undefined) {
@@ -62,7 +63,7 @@ function mergePair(left: Node, right: Node): Node | undefined {
       }
     }
   }
-  return undefined
+  return isMonomial(left) && isMonomial(right) ? mergeMonomials(left, right) : undefined
 }
 
 export function canMergeTerms(left: Node, right: Node): boolean {

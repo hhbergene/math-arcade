@@ -1,0 +1,57 @@
+[hidden] { display: none !important; }
+.arcade-shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding-top: 16px; }
+.arcade-header { position: relative; }
+#game-title { border: 0; background: transparent; color: var(--accent-color); font: inherit; text-align: left; cursor: pointer; }
+.game-menu { position: absolute; z-index: 20; display: grid; padding: 8px; min-width: 240px; max-width: 100%; max-height: 70vh; overflow-y: auto; }
+.game-menu button { padding: 12px 16px; text-align: left; background: white; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
+.game-menu button:hover, .game-menu button[aria-current] { background: var(--button-background); }
+.game-submenu summary { padding: 12px 16px; border-radius: 8px; cursor: pointer; }
+.game-submenu summary:hover { background: var(--button-background); }
+.game-submenu summary:focus-visible { outline: 3px solid #2969c9; outline-offset: -3px; }
+.answer-mode-menu { display: grid; margin-left: 16px; border-left: 2px solid var(--border-color); }
+.choice-subjects { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 8px 0 0; border: 0; width: 100%; min-width: 0; }
+.choice-subjects legend { font-weight: 600; padding: 0; }
+.choice-subjects input { accent-color: var(--accent-color); }
+#equation-game .app-header { justify-content: flex-end; margin-bottom: 12px; }
+.game-settings { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; }
+.game-settings label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.game-settings select, .extension-input { padding: 8px; border: 1px solid var(--border-color); border-radius: 8px; background: white; font: inherit; max-width: 100%; }
+.extension-input { width: 90px; }
+.expression-card { margin-top: 16px; padding: 20px; }
+.expression-row { display: flex; align-items: center; justify-content: flex-start; min-height: 120px; padding: 16px 8px; font-size: 1.35rem; gap: 8px; width: max-content; min-width: 100%; }
+#expression-stage { overflow-x: auto; padding: 8px; }
+.expression-node { display: inline-flex; align-items: center; gap: 3px; border: 2px solid transparent; border-radius: 7px; padding: 3px; cursor: pointer; touch-action: none; user-select: none; }
+.expression-node.fraction { display: inline-flex; flex-direction: column; vertical-align: middle; }
+.expression-node > .denominator { border-top: 2px solid currentColor; padding-top: 4px; }
+.expression-node > .numerator { padding-bottom: 4px; }
+.expression-node:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #2969c9; outline-offset: 3px; }
+.expression-node.node-selected { border-color: #2969c9; background: #eaf3ff; }
+.expression-node.node-drop-target { border-color: #168448; background: #e7faef; }
+.expression-controls { margin-top: 12px; padding: 8px 0; }
+.interaction-help, .domain-conditions { color: #53617a; font-size: 0.9rem; }
+.task-prompt { font-size: 1.05rem; }
+.task-prompt .factor-chip { display: inline-flex; vertical-align: middle; }
+.power-node { display: inline-flex; align-items: baseline; }
+.power-exponent { font-size: 0.65em; align-self: flex-start; }
+.power-exponent .factor-chip { min-width: 16px; min-height: 20px; padding: 2px 4px; }
+.marked-factor { position: relative; padding-top: 16px; }
+.cancelled-original { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: #b2253d; transform: rotate(-8deg); }
+.cancelled-result { position: absolute; right: 0; top: -8px; font-size: 0.65em; color: #147441; }
+.arcade-solved { font-weight: 800; color: #147441; }
+.expression-status { margin: 12px 0 0; color: #53617a; }
+.expression-history { margin-top: 16px; padding: 16px; overflow-x: auto; }
+.expression-history h2 { font-size: 1.1rem; }
+.expression-history li { padding: 5px 0; }
+.answer-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.answer-choice { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 90px; overflow-x: auto; }
+.answer-wrong { border: 2px solid #b2253d; background: #fff0f2; }
+.answer-correct { border: 2px solid #168448; background: #e7faef; }
+.answer-choice:disabled { opacity: 1; }
+.static-expression { max-width: 100%; min-width: 0; width: 100%; overflow-x: auto; }
+@media (max-width: 600px) {
+  .arcade-shell, .app-shell { width: calc(100% - 20px); }
+  #game-title { font-size: 1.55rem; }
+  .expression-card { padding: 12px; }
+  .answer-choices { grid-template-columns: 1fr; }
+  .expression-row { font-size: 1.1rem; }
+}

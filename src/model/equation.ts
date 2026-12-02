@@ -1,10 +1,24 @@
 import { History } from './history'
-import { num, op, variable, type EquationSnapshot, type Node, type OpNode } from './node'
+import { isOp, num, op, variable, type EquationSnapshot, type Node, type OpNode } from './node'
 import { parseEquation } from './parser'
 import { prettyPrintEquation } from './prettyPrint'
 import { strings } from '../strings'
 
 const knownEquations = ['2x+3=7', '(x+2)/3=1']
+
+export function isEquationSolved(equation: EquationSnapshot): boolean {
+  const isX = (side: OpNode): boolean => side.operands.length === 1 &&
+    side.operands[0].kind === 'var' && side.operands[0].value === 'x'
+  const isNumber = (side: OpNode): boolean => {
+    if (side.operands.length !== 1) return false
+    const value = side.operands[0]
+    return value.kind === 'num' ? Number.isSafeInteger(value.value)
+      : isOp(value, 'div') && value.operands.length === 2 &&
+        value.operands.every(child => child.kind === 'num' && Number.isSafeInteger(child.value)) &&
+        value.operands[1].kind === 'num' && value.operands[1].value !== 0
+  }
+  return (isX(equation.left) && isNumber(equation.right)) || (isX(equation.right) && isNumber(equation.left))
+}
 
 export class Equation implements EquationSnapshot {
   left: OpNode
@@ -37,16 +51,22 @@ export function createEquation(source?: string): Equation {
     return equation
   }
 
+  return createRandomEquation()
+}
+
+export function createRandomEquation(random: () => number = Math.random): Equation {
   let a = 0
   let c = 0
   let b = 0
   let d = 0
   let solution = 0
+  let attempts = 0
   do {
-    a = randomInteger(-6, 6, true)
-    c = randomInteger(-6, 6, true)
-    b = randomInteger(-12, 12)
-    d = randomInteger(-12, 12)
+    if (++attempts > 1000) throw new Error('Kunne ikke generere en likning med heltallsløsning.')
+    a = randomInteger(-6, 6, true, random)
+    c = randomInteger(-6, 6, true, random)
+    b = randomInteger(-12, 12, false, random)
+    d = randomInteger(-12, 12, false, random)
     const denominator = a - c
     const numerator = d - b
     if (denominator !== 0 && numerator % denominator === 0) {
@@ -64,10 +84,14 @@ export function createEquation(source?: string): Equation {
   return equation
 }
 
-function randomInteger(minimum: number, maximum: number, excludeZero = false): number {
+function randomInteger(minimum: number, maximum: number, excludeZero = false, random: () => number = Math.random): number {
   let value = 0
+  let attempts = 0
   do {
-    value = Math.floor(Math.random() * (maximum - minimum + 1)) + minimum
+    if (++attempts > 1000) throw new Error('Kunne ikke generere en koeffisient forskjellig fra 0.')
+    const sample = random()
+    if (!Number.isFinite(sample) || sample < 0 || sample >= 1) throw new Error('Ugyldig tilfeldig tall.')
+    value = Math.floor(sample * (maximum - minimum + 1)) + minimum
   } while (excludeZero && value === 0)
   return value
 }

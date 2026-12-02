@@ -267,6 +267,18 @@ export function renderNode(node: Node, context?: RenderContext): HTMLElement {
     return chip
   }
 
+  if (node.kind === 'pow') {
+    const power = element('span', 'power-node')
+    const base = node.operands[0]
+    const rendered = renderNode(base)
+    if (isOp(base) || (base.kind === 'num' && base.value < 0)) power.append('(', rendered, ')')
+    else power.append(rendered)
+    const exponent = element('sup', 'power-exponent')
+    exponent.append(renderNode(node.operands[1]))
+    power.append(exponent)
+    return power
+  }
+
   if (isOp(node, 'add')) {
     const addition = element('span', 'nested-addition')
     if (context) {

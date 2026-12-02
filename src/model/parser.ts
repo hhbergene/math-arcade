@@ -1,4 +1,4 @@
-import { isOp, num, op, variable, type Node, type OpNode } from './node'
+import { isOp, num, op, power, variable, type Node, type OpNode } from './node'
 
 export class EquationParser {
   private position = 0
@@ -23,6 +23,13 @@ export class EquationParser {
     return { left: asAdd(left), right: asAdd(right) }
   }
 
+  parseOnlyExpression(): Node {
+    if (!this.text) throw new Error('Uttrykket kan ikke være tomt.')
+    const result = this.parseExpression()
+    if (this.peek() !== undefined) throw new Error(`Uventet tegn: ${this.peek()}`)
+    return result
+  }
+
   private peek(): string | undefined {
     return this.text[this.position]
   }
@@ -39,11 +46,16 @@ export class EquationParser {
   }
 
   private parseTerm(): Node {
-    const factors = [this.parseFactor()]
-    while (this.peek() !== undefined && !'+-)=/'.includes(this.peek()!)) {
-      factors.push(this.parseFactor())
+    let result = this.parseFactor()
+    while (this.peek() !== undefined && !'+-)='.includes(this.peek()!)) {
+      const operator = this.peek()
+      if (operator === '/' || operator === '*' || operator === '·' || operator === '÷') this.position += 1
+      const next = this.parseFactor()
+      result = operator === '/' || operator === '÷'
+        ? op('div', [result, next])
+        : isOp(result, 'mul') ? op('mul', [...result.operands, next]) : op('mul', [result, next])
     }
-    return factors.length === 1 ? factors[0] : op('mul', factors)
+    return result
   }
 
   private parseFactor(): Node {
@@ -54,7 +66,7 @@ export class EquationParser {
       this.position += 1
       const expression = this.parseExpression()
       this.expect(')')
-      return this.parseOptionalDivision(expression)
+      return this.parsePower(expression)
     }
 
     if (token === '-') {
@@ -67,21 +79,29 @@ export class EquationParser {
     if (/\d/.test(token)) {
       const start = this.position
       while (/\d/.test(this.peek() ?? '')) this.position += 1
-      return this.parseOptionalDivision(num(Number(this.text.slice(start, this.position))))
+      const value = Number(this.text.slice(start, this.position))
+      if (!Number.isSafeInteger(value)) throw new Error('Tallet er for stort.')
+      return this.parsePower(num(value))
     }
 
     if (/[a-z]/i.test(token)) {
       this.position += 1
-      return this.parseOptionalDivision(variable(token))
+      return this.parsePower(variable(token))
     }
 
     throw new Error(`Ukjent tegn: ${token}`)
   }
 
-  private parseOptionalDivision(numerator: Node): Node {
-    if (this.peek() !== '/') return numerator
+  private parsePower(base: Node): Node {
+    if (this.peek() !== '^') return base
     this.position += 1
-    return op('div', [numerator, this.parseFactor()])
+    const start = this.position
+    while (/\d/.test(this.peek() ?? '')) this.position += 1
+    const exponent = Number(this.text.slice(start, this.position))
+    if (this.position === start || !Number.isInteger(exponent) || exponent > 12) {
+      throw new Error('Eksponenten må være et heltall fra 0 til 12.')
+    }
+    return power(base, exponent)
   }
 
   private expect(expected: string): void {
@@ -98,4 +118,8 @@ function asAdd(node: Node): OpNode {
 
 export function parseEquation(text: string): { left: OpNode; right: OpNode } {
   return new EquationParser(text).parseEquation()
+}
+
+export function parseExpression(text: string): Node {
+  return new EquationParser(text).parseOnlyExpression()
 }

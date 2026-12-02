@@ -61,9 +61,9 @@ function stripLeadingMinus(text: string): string {
 
 function needsParentheses(node: Node, parentKind: 'mul' | 'div', index?: number): boolean {
   if (isOp(node, 'add')) return true
-  if (parentKind === 'div' && index === 1 && isOp(node, 'mul')) return true
+  if (parentKind === 'div' && index === 1 && (isOp(node, 'mul') || isOp(node, 'div'))) return true
   if (parentKind === 'div' && index === 1 && nodeSign(node) === -1) return true
-  return parentKind === 'mul' && index !== undefined && index > 0 && nodeSign(node) === -1
+  return parentKind === 'mul' && (isOp(node, 'div') || (index !== undefined && index > 0 && nodeSign(node) === -1))
 }
 
 function printChild(node: Node, parentKind: 'mul' | 'div', index?: number): string {
@@ -73,6 +73,12 @@ function printChild(node: Node, parentKind: 'mul' | 'div', index?: number): stri
 
 export function prettyPrint(node: Node): string {
   if (node.kind === 'num' || node.kind === 'var') return String(node.value)
+
+  if (node.kind === 'pow') {
+    const [base, exponent] = node.operands
+    const text = prettyPrint(base)
+    return `${base.kind === 'var' || (base.kind === 'num' && base.value >= 0) ? text : `(${text})`}^${prettyPrint(exponent)}`
+  }
 
   if (node.kind === 'mul') {
     return node.operands
